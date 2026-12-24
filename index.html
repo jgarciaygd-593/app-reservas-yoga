@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quito Life Center · OlaConnection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- PORTADA / HERO -->
+  <header class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-topbar">
+      <span class="topbar-izq">QUITO · ECUADOR</span>
+      <img src="img/logo-olaconnection.jpeg" alt="OlaConnection" class="logo-ola">
+    </div>
+
+    <div class="hero-contenido">
+      <h1 class="hero-titulo">Quito Life Center</h1>
+      <p class="hero-subtitulo">YOGA, MASAJE TAILANDÉS &amp; BREATHWORK</p>
+
+      <div class="hero-acciones">
+        <a href="#horarios" class="btn-hero">Reservar una clase</a>
+        <p class="promo">¡Tu primera clase es gratis! · Reserva al 0984772620</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- HORARIO SEMANAL -->
+  <main id="horarios" class="contenedor">
+    <div class="seccion-titulo">
+      <h2>Horarios Enero 2027</h2>
+      <p>Clases semi-personalizadas de 1 a 8 personas</p>
+    </div>
+
+<!-- FILTROS INTERACTIVOS -->
+    <nav class="filtros-barra" aria-label="Filtrar clases">
+      <button class="filtro-btn activo" data-filtro="todas" type="button">Todas</button>
+      <button class="filtro-btn" data-filtro="online" type="button">Online</button>
+      <button class="filtro-btn" data-filtro="presencial" type="button">Presencial</button>
+      <button class="filtro-btn" data-filtro="VINYASA" type="button">Vinyasa</button>
+      <button class="filtro-btn" data-filtro="YOGA SUAVE" type="button">Yoga Suave</button>
+      <button class="filtro-btn" data-filtro="BREATHWORK" type="button">Breathwork</button>
+    </nav>
+    <section id="horario-grid" class="horario-grid"></section>
+
+    <footer class="pie-info">
+      <p class="leyenda-online">
+        <span class="badge-online">Online</span>
+        Clases que serán transmitidas Online
+      </p>
+      <p class="nota-limite">* Las inscripciones cierran automáticamente 2 horas antes de cada clase.</p>
+      <p class="firma-tech">Plataforma de reservas impulsada por <strong>OlaConnection</strong></p>
+    </footer>
+  </main>
+
+  <!-- MODAL 1: FORMULARIO DE RESERVA -->
+  <div id="modal-reserva" class="modal oculto">
+    <div class="modal-contenido">
+      <button id="cerrar-modal" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
+      <h2 id="modal-titulo-clase">Confirmar reserva</h2>
+      <p id="modal-info-clase" class="modal-subtitulo"></p>
+
+      <form id="form-reserva">
+        <label for="nombre-alumno">Nombre completo</label>
+        <input type="text" id="nombre-alumno" placeholder="Ej. Ana Pérez" required>
+
+        <label for="correo-alumno">Correo electrónico</label>
+        <input type="email" id="correo-alumno" placeholder="ana@correo.com" required>
+
+        <label for="whatsapp-alumno">WhatsApp</label>
+        <input type="tel" id="whatsapp-alumno" placeholder="Ej. 0991234567" required>
+
+        <button type="submit" id="btn-confirmar-modal" class="btn-confirmar">Confirmar espacio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: COMPROBANTE DE RESERVA CONFIRMADA -->
+  <div id="modal-confirmacion" class="modal oculto">
+    <div class="modal-contenido ticket-modal">
+      <button id="cerrar-confirmacion" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
+
+      <div class="check-circulo" aria-hidden="true">
+        <span>✓</span>
+      </div>
+
+      <h2 class="confirmacion-titulo">¡Reserva Confirmada!</h2>
+      <p class="confirmacion-sub">Tu espacio ha sido reservado con éxito</p>
+
+      <div class="ticket-card">
+        <div class="ticket-header">
+          <div>
+            <strong id="ticket-clase" class="ticket-clase">VINYASA</strong>
+            <p id="ticket-profesor" class="ticket-profesor">Prof. Isa Ch.</p>
+          </div>
+          <span id="ticket-pill" class="ticket-pill">LUN · 6:15 PM</span>
+        </div>
+
+        <div class="ticket-divider"></div>
+
+        <div class="ticket-dato">
+          <small>Fecha y Hora</small>
+          <p id="ticket-fecha-hora">Lunes, Enero 2027 · 6:15 - 7:15 PM</p>
+        </div>
+        <div class="ticket-dato">
+          <small>Modalidad</small>
+          <p id="ticket-modalidad">Presencial · Semi-personalizado (1 a 8 personas)</p>
+        </div>
+        <div class="ticket-dato">
+          <small>Lugar</small>
+          <p>Quito Life Center</p>
+        </div>
+
+        <div class="ticket-divider"></div>
+
+        <div class="ticket-codigo-row">
+          <span class="ticket-codigo-label">Código: <strong id="ticket-codigo">QLC-00000</strong></span>
+          <span class="ticket-estado">● Confirmada</span>
+        </div>
+      </div>
+
+      <p class="ticket-nota">¡Recuerda llegar 10 minutos antes! Te enviamos los detalles a tu correo.</p>
+
+      <button id="btn-volver-horario" class="btn-confirmar btn-full" type="button">Volver al horario</button>
+      <a id="btn-whatsapp-confirmar" class="btn-whatsapp btn-full" href="#" target="_blank" rel="noopener noreferrer">
+        Confirmar por WhatsApp
+      </a>
+<a id="btn-agregar-calendario" class="btn-secundario btn-full" href="#" target="_blank" rel="noopener noreferrer">
+        Agregar a Google Calendar
+      </a>
+    </div>
+  </div>
+<!-- MODAL 3: PERFIL DEL PROFESOR -->
+  <div id="modal-profesor" class="modal oculto">
+    <div class="modal-contenido perfil-modal">
+      <button id="cerrar-profesor" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
+      <div id="prof-avatar" class="prof-avatar">PY</div>
+      <h2 id="prof-nombre" class="prof-nombre">Prof. Yadu</h2>
+      <p id="prof-especialidad" class="prof-especialidad">Hatha &amp; Vinyasa Yoga</p>
+      <div class="ticket-divider"></div>
+      <p id="prof-bio" class="prof-bio"></p>
+      <button id="btn-cerrar-prof-inferior" class="btn-secundario btn-full" type="button">Cerrar perfil</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
