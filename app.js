@@ -1,100 +1,25 @@
 const CORREO_ESCUELA = 'J.GARCIA@GMAIL.COM';
 
-// Mini bios de los profesores (puedes editar estos textos libremente)
-const perfilesProfesores = {
-  'Prof. Yadu': {
-    iniciales: 'YJ',
-    especialidad: 'Hatha · Power Vinyasa · Filosofía & Meditación',
-    bio: 'Maestro de yoga y mentor de profesores en formación. Su enseñanza integra biomecánica, respiración consciente y un enfoque post-linaje cercano, claro y libre de dogmas.'
-  },
-  'Prof. Isa Ch.': {
-    iniciales: 'IC',
-    especialidad: 'Vinyasa Yoga',
-    bio: 'Instructora de Quito Life Center enfocada en secuencias fluidas, presencia y acompañamiento cercano para que cada practicante avance a su propio ritmo.'
-  },
-  'Prof. Naty': {
-    iniciales: 'NB',
-    especialidad: 'Vinyasa Yoga',
-    bio: 'Guía prácticas dinámicas y conscientes que combinan fuerza, movilidad y respiración, creando un espacio seguro tanto presencial como online.'
-  },
-  'Prof. Maria Elissa': {
-    iniciales: 'ME',
-    especialidad: 'Vinyasa Yoga',
-    bio: 'Combina su práctica de yoga con una mirada humana y estructurada, acompañando sesiones de movimiento consciente adaptadas al grupo.'
-  },
-  'Prof. Mariale C.': {
-    iniciales: 'MC',
-    especialidad: 'Vinyasa Yoga',
-    bio: 'Instructora enfocada en la fluidez del movimiento y la atención plena, guiando clases accesibles y retadoras para grupos semi-personalizados.'
-  },
-  'Prof. Priscila': {
-    iniciales: 'PO',
-    especialidad: 'Breathwork & Coaching',
-    bio: 'Co-fundadora de Quito Life Center y facilitadora certificada de Breathwork. Acompaña sesiones de respiración consciente orientadas a la calma, claridad y bienestar integral.'
-  }
-};
-
-const horarioSemanal = [
-  {
-    dia: 'LUN',
-    diaNombre: 'Lunes',
-    diaNum: 1,
-    clases: [
-      { id: 'lun-1', nombre: 'VINYASA', hora: '6:15 - 7:15 PM', horaInicio: 18, minInicio: 15, profesor: 'Prof. Isa Ch.', online: false, cupoMax: 8 },
-      { id: 'lun-2', nombre: 'VINYASA', hora: '7:30 - 8:30 PM', horaInicio: 19, minInicio: 30, profesor: 'Prof. Yadu', online: true, cupoMax: 8 }
-    ]
-  },
-  {
-    dia: 'MAR',
-    diaNombre: 'Martes',
-    diaNum: 2,
-    clases: [
-      { id: 'mar-1', nombre: 'VINYASA', hora: '6:15 - 7:15 PM', horaInicio: 18, minInicio: 15, profesor: 'Prof. Naty', online: true, cupoMax: 8 },
-      { id: 'mar-2', nombre: 'VINYASA', hora: '7:30 - 8:30 PM', horaInicio: 19, minInicio: 30, profesor: 'Prof. Maria Elissa', online: true, cupoMax: 8 }
-    ]
-  },
-  {
-    dia: 'MIE',
-    diaNombre: 'Miércoles',
-    diaNum: 3,
-    clases: [
-      { id: 'mie-1', nombre: 'YOGA SUAVE', hora: '9:00 - 10:00 AM', horaInicio: 9, minInicio: 0, profesor: 'Prof. Yadu', online: true, cupoMax: 8 },
-      { id: 'mie-2', nombre: 'VINYASA', hora: '6:15 - 7:15 PM', horaInicio: 18, minInicio: 15, profesor: 'Prof. Yadu', online: true, cupoMax: 8 },
-      { id: 'mie-3', nombre: 'VINYASA', hora: '7:30 - 8:30 PM', horaInicio: 19, minInicio: 30, profesor: 'Prof. Yadu', online: true, cupoMax: 8 }
-    ]
-  },
-  {
-    dia: 'JUE',
-    diaNombre: 'Jueves',
-    diaNum: 4,
-    clases: [
-      { id: 'jue-1', nombre: 'VINYASA', hora: '6:15 - 7:15 PM', horaInicio: 18, minInicio: 15, profesor: 'Prof. Mariale C.', online: true, cupoMax: 8 },
-      { id: 'jue-2', nombre: 'VINYASA', hora: '7:30 - 8:30 PM', horaInicio: 19, minInicio: 30, profesor: 'Prof. Yadu', online: true, cupoMax: 8 }
-    ]
-  },
-  {
-    dia: 'VIE',
-    diaNombre: 'Viernes',
-    diaNum: 5,
-    clases: [
-      { id: 'vie-1', nombre: 'VINYASA', hora: '6:15 - 7:30 PM', horaInicio: 18, minInicio: 15, profesor: 'Prof. Yadu', online: true, cupoMax: 8 }
-    ]
-  },
-  {
-    dia: 'SAB',
-    diaNombre: 'Sábado',
-    diaNum: 6,
-    clases: [
-      { id: 'sab-1', nombre: 'BREATHWORK', hora: '8:00 - 9:00 AM', horaInicio: 8, minInicio: 0, profesor: 'Prof. Priscila', online: true, cupoMax: 8 },
-      { id: 'sab-2', nombre: 'VINYASA', hora: '9:00 - 10:00 AM', horaInicio: 9, minInicio: 0, profesor: 'Prof. Yadu', online: true, cupoMax: 8 }
-    ]
-  }
-];
+const SUPABASE_URL = 'https://ppsgicxsjgyugkqlvjir.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_h66xf4Fz9KckLofN-wslwQ_ONocEoPS';
 
 const contenedorHorario = document.getElementById('horario-grid');
 const botonesFiltro = document.querySelectorAll('.filtro-btn');
 
-// Modal de formulario
+// Verificar que la librería de Supabase cargó bien
+if (!window.supabase) {
+  contenedorHorario.innerHTML = '<p class="sin-resultados">Error: No se cargó la librería de Supabase en index.html.</p>';
+  throw new Error('Librería @supabase/supabase-js no cargada.');
+}
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let perfilesProfesores = {};
+let horarioSemanal = [];
+let conteoReservas = {};
+let claseActiva = null;
+
+// Referencias a modales
 const modal = document.getElementById('modal-reserva');
 const btnCerrarModal = document.getElementById('cerrar-modal');
 const formReserva = document.getElementById('form-reserva');
@@ -106,7 +31,6 @@ const inputCorreo = document.getElementById('correo-alumno');
 const inputWhatsapp = document.getElementById('whatsapp-alumno');
 const btnWhatsappConfirmar = document.getElementById('btn-whatsapp-confirmar');
 
-// Modal de confirmación (Ticket)
 const modalConfirmacion = document.getElementById('modal-confirmacion');
 const btnCerrarConfirmacion = document.getElementById('cerrar-confirmacion');
 const btnVolverHorario = document.getElementById('btn-volver-horario');
@@ -118,7 +42,6 @@ const ticketFechaHora = document.getElementById('ticket-fecha-hora');
 const ticketModalidad = document.getElementById('ticket-modalidad');
 const ticketCodigo = document.getElementById('ticket-codigo');
 
-// Modal de perfil del profesor
 const modalProfesor = document.getElementById('modal-profesor');
 const btnCerrarProfesor = document.getElementById('cerrar-profesor');
 const btnCerrarProfInferior = document.getElementById('btn-cerrar-prof-inferior');
@@ -126,8 +49,6 @@ const profAvatar = document.getElementById('prof-avatar');
 const profNombre = document.getElementById('prof-nombre');
 const profEspecialidad = document.getElementById('prof-especialidad');
 const profBio = document.getElementById('prof-bio');
-
-let claseActiva = null;
 
 function estaCerradaPorHorario(diaNum, horaInicio, minInicio) {
   const ahora = new Date();
@@ -185,7 +106,6 @@ function mostrarConfirmacion(reserva) {
     : 'Presencial · Semi-personalizado (1 a 8 personas)';
   ticketCodigo.textContent = reserva.codigo;
 
-  // 1. Enlace directo a WhatsApp
   const telefonoEscuela = '593984772620';
   const mensajeWA = `¡Hola Quito Life Center! Confirmo mi reserva:\n\n` +
     `• Código: ${reserva.codigo}\n` +
@@ -194,28 +114,21 @@ function mostrarConfirmacion(reserva) {
     `• Clase: ${reserva.clase.nombre}\n` +
     `• Día y hora: ${reserva.diaNombre}, ${reserva.clase.hora}\n` +
     `• Profesor: ${reserva.clase.profesor}`;
-
   btnWhatsappConfirmar.href = `https://wa.me/${telefonoEscuela}?text=${encodeURIComponent(mensajeWA)}`;
 
-  // 2. Enlace directo a Google Calendar
   const ahora = new Date();
   const inicio = new Date(ahora);
   let diff = reserva.diaNum - ahora.getDay();
   if (diff < 0) diff += 7;
   inicio.setDate(ahora.getDate() + diff);
   inicio.setHours(reserva.clase.horaInicio, reserva.clase.minInicio, 0, 0);
-
   const fin = new Date(inicio.getTime() + 60 * 60 * 1000);
   const formatoGoogleCal = (f) => f.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
   const tituloEvento = encodeURIComponent(`Clase ${reserva.clase.nombre} - Quito Life Center`);
-  const detallesEvento = encodeURIComponent(
-    `${reserva.clase.profesor} | Código de reserva: ${reserva.codigo}\nModalidad: ${reserva.clase.online ? 'Presencial + Online' : 'Presencial'}`
-  );
+  const detallesEvento = encodeURIComponent(`${reserva.clase.profesor} | Código de reserva: ${reserva.codigo}`);
   const lugarEvento = encodeURIComponent('Quito Life Center');
-  const fechasEvento = `${formatoGoogleCal(inicio)}/${formatoGoogleCal(fin)}`;
-
-  btnAgregarCalendario.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${tituloEvento}&dates=${fechasEvento}&details=${detallesEvento}&location=${lugarEvento}`;
+  btnAgregarCalendario.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${tituloEvento}&dates=${formatoGoogleCal(inicio)}/${formatoGoogleCal(fin)}&details=${detallesEvento}&location=${lugarEvento}`;
 
   modalConfirmacion.classList.remove('oculto');
 }
@@ -224,19 +137,76 @@ function cerrarConfirmacion() {
   modalConfirmacion.classList.add('oculto');
 }
 
-// Eventos de cierre de modales
 btnCerrarModal.addEventListener('click', cerrarModal);
 modal.addEventListener('click', (e) => { if (e.target === modal) cerrarModal(); });
-
 btnCerrarConfirmacion.addEventListener('click', cerrarConfirmacion);
 btnVolverHorario.addEventListener('click', cerrarConfirmacion);
 modalConfirmacion.addEventListener('click', (e) => { if (e.target === modalConfirmacion) cerrarConfirmacion(); });
-
 btnCerrarProfesor.addEventListener('click', cerrarPerfilProfesor);
 btnCerrarProfInferior.addEventListener('click', cerrarPerfilProfesor);
 modalProfesor.addEventListener('click', (e) => { if (e.target === modalProfesor) cerrarPerfilProfesor(); });
 
-// Función que dibuja el horario según el filtro seleccionado
+async function cargarDatosDesdeSupabase() {
+  contenedorHorario.innerHTML = '<p class="sin-resultados">Conectando con Supabase...</p>';
+
+  const [resProfes, resClases, resReservas] = await Promise.all([
+    supabaseClient.from('profesores').select('*'),
+    supabaseClient.from('clases').select('*').order('orden', { ascending: true }),
+    supabaseClient.from('reservas').select('clase_id')
+  ]);
+
+  if (resProfes.error || resClases.error || resReservas.error) {
+    const err = resClases.error || resProfes.error || resReservas.error;
+    contenedorHorario.innerHTML = `<p class="sin-resultados">Error de Supabase: ${err.message}</p>`;
+    console.error('Detalle error Supabase:', err);
+    return;
+  }
+
+  if (!resClases.data || resClases.data.length === 0) {
+    contenedorHorario.innerHTML = '<p class="sin-resultados">Supabase conectó, pero la tabla clases devolvió 0 filas.</p>';
+    return;
+  }
+
+  perfilesProfesores = {};
+  (resProfes.data || []).forEach((p) => {
+    perfilesProfesores[p.nombre] = {
+      iniciales: p.iniciales,
+      especialidad: p.especialidad,
+      bio: p.bio
+    };
+  });
+
+  conteoReservas = {};
+  (resReservas.data || []).forEach((r) => {
+    conteoReservas[r.clase_id] = (conteoReservas[r.clase_id] || 0) + 1;
+  });
+
+  const diasMap = new Map();
+  resClases.data.forEach((c) => {
+    if (!diasMap.has(c.dia)) {
+      diasMap.set(c.dia, {
+        dia: c.dia,
+        diaNombre: c.dia_nombre,
+        diaNum: c.dia_num,
+        clases: []
+      });
+    }
+    diasMap.get(c.dia).clases.push({
+      id: c.id,
+      nombre: c.nombre,
+      hora: c.hora,
+      horaInicio: c.hora_inicio,
+      minInicio: c.min_inicio,
+      profesor: c.profesor,
+      online: c.online,
+      cupoMax: c.cupo_max
+    });
+  });
+
+  horarioSemanal = Array.from(diasMap.values());
+  renderizarHorario('todas');
+}
+
 function renderizarHorario(filtro = 'todas') {
   contenedorHorario.innerHTML = '';
   let totalMostradas = 0;
@@ -269,9 +239,8 @@ function renderizarHorario(filtro = 'todas') {
         continue;
       }
 
-      const claveCupos = `qlc_cupos_${clase.id}`;
-      const guardados = localStorage.getItem(claveCupos);
-      const cuposIniciales = guardados !== null ? parseInt(guardados) : clase.cupoMax;
+      const reservadas = conteoReservas[clase.id] || 0;
+      const cuposIniciales = Math.max(0, clase.cupoMax - reservadas);
       const cerradaPorTiempo = estaCerradaPorHorario(bloque.diaNum, clase.horaInicio, clase.minInicio);
 
       const tarjeta = document.createElement('article');
@@ -309,20 +278,17 @@ function renderizarHorario(filtro = 'todas') {
 
       actualizarBoton(cuposIniciales);
 
-      const datosClase = {
-        dia: bloque.dia,
-        diaNombre: bloque.diaNombre,
-        diaNum: bloque.diaNum,
-        clase,
-        cuposEl,
-        claveCupos,
-        actualizarBoton
-      };
-
       btnReservar.addEventListener('click', () => {
-        const actuales = parseInt(cuposEl.textContent);
+        const actuales = parseInt(cuposEl.textContent, 10);
         if (!cerradaPorTiempo && actuales > 0) {
-          abrirModal(datosClase);
+          abrirModal({
+            dia: bloque.dia,
+            diaNombre: bloque.diaNombre,
+            diaNum: bloque.diaNum,
+            clase,
+            cuposEl,
+            actualizarBoton
+          });
         }
       });
 
@@ -337,7 +303,6 @@ function renderizarHorario(filtro = 'todas') {
   }
 }
 
-// Activación de botones de filtro
 botonesFiltro.forEach((btn) => {
   btn.addEventListener('click', () => {
     botonesFiltro.forEach((b) => b.classList.remove('activo'));
@@ -346,10 +311,6 @@ botonesFiltro.forEach((btn) => {
   });
 });
 
-// Carga inicial del horario completo
-renderizarHorario('todas');
-
-// Envío del formulario (modo prueba local si se abre con file://, FormSubmit real en servidor)
 formReserva.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!claseActiva) return;
@@ -364,13 +325,20 @@ formReserva.addEventListener('submit', async (e) => {
   btnConfirmarModal.textContent = 'Confirmando...';
 
   try {
+    const { error } = await supabaseClient.from('reservas').insert({
+      codigo: codigo,
+      clase_id: claseActiva.clase.id,
+      nombre_alumno: nombre,
+      correo_alumno: correo,
+      whatsapp_alumno: whatsapp
+    });
+
+    if (error) throw error;
+
     if (!esArchivoLocal) {
-      const respuesta = await fetch(`https://formsubmit.co/ajax/${CORREO_ESCUELA}`, {
+      fetch(`https://formsubmit.co/ajax/${CORREO_ESCUELA}`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           _subject: `Nueva reserva QLC (${codigo}): ${claseActiva.clase.nombre} (${claseActiva.dia})`,
           Codigo: codigo,
@@ -383,32 +351,26 @@ formReserva.addEventListener('submit', async (e) => {
           WhatsApp_Alumno: whatsapp,
           Fecha_Registro: new Date().toLocaleString()
         })
-      });
-
-      if (!respuesta.ok) throw new Error('Error al enviar');
+      }).catch((err) => console.warn('Aviso FormSubmit:', err));
     }
 
-    let actuales = parseInt(claseActiva.cuposEl.textContent);
+    conteoReservas[claseActiva.clase.id] = (conteoReservas[claseActiva.clase.id] || 0) + 1;
+    let actuales = parseInt(claseActiva.cuposEl.textContent, 10);
     if (actuales > 0) {
       actuales -= 1;
       claseActiva.cuposEl.textContent = actuales;
-      localStorage.setItem(claseActiva.claveCupos, actuales);
       claseActiva.actualizarBoton(actuales);
     }
 
-    const reservaConfirmada = {
-      ...claseActiva,
-      nombre,
-      correo,
-      whatsapp,
-      codigo
-    };
-
+    const reservaConfirmada = { ...claseActiva, nombre, correo, whatsapp, codigo };
     cerrarModal();
     mostrarConfirmacion(reservaConfirmada);
   } catch (error) {
-    alert('Hubo un problema al enviar tu reserva. Intenta de nuevo en unos segundos.');
+    console.error('Error al reservar:', error);
+    alert(`Error al guardar la reserva: ${error.message}`);
     btnConfirmarModal.disabled = false;
     btnConfirmarModal.textContent = 'Confirmar espacio';
   }
 });
+
+cargarDatosDesdeSupabase();
