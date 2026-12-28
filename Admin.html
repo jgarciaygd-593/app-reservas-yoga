@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin · Quito Life Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-wrap { max-width: 1020px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .admin-header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; color: var(--dorado); }
+    .admin-card { background: var(--bg-medio); border: 1px solid var(--borde-sutil); border-radius: var(--radio-lg); padding: 1.5rem; max-width: 400px; margin: 4rem auto; }
+    .admin-card input, .admin-card select { width: 100%; font-family: inherit; padding: 0.72rem 0.9rem; border: 1px solid var(--borde-sutil); border-radius: var(--radio-md); background: var(--bg-oscuro); color: var(--crema); margin: 0.35rem 0 0.85rem; }
+    .admin-lista { display: grid; gap: 0.85rem; margin-top: 1rem; }
+    .admin-item { background: linear-gradient(165deg, var(--tarjeta-oliva-claro) 0%, var(--tarjeta-oliva) 100%); border: 1px solid var(--borde-sutil); border-radius: var(--radio-md); padding: 1rem 1.15rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .admin-item-info h3 { font-size: 1rem; color: var(--crema); margin-bottom: 0.2rem; }
+    .admin-item-info p { font-size: 0.82rem; color: var(--texto-suave); }
+    .admin-item-acciones { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .btn-peligro { background: rgba(255, 110, 90, 0.18); color: #ffb4a2; border: 1px solid rgba(255, 110, 90, 0.45); border-radius: var(--radio-md); padding: 0.5rem 0.9rem; font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-peligro:hover { background: rgba(255, 110, 90, 0.35); color: #fff; }
+    .btn-wa-mini { background: #25d366; color: #0e1f14; text-decoration: none; border-radius: var(--radio-md); padding: 0.5rem 0.9rem; font-size: 0.78rem; font-weight: 800; }
+    .admin-error { color: var(--alerta); font-size: 0.84rem; margin-top: 0.6rem; text-align: center; }
+    .campo-inline { display: flex; gap: 0.4rem; align-items: center; font-size: 0.8rem; color: var(--dorado); }
+    .campo-inline input[type="number"] { width: 64px; padding: 0.35rem; border-radius: 8px; border: 1px solid var(--borde-sutil); background: var(--bg-oscuro); color: var(--crema); text-align: center; }
+    .campo-inline input[type="checkbox"] { accent-color: var(--ambar); width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <main class="admin-wrap">
+    <!-- LOGIN -->
+    <section id="vista-login" class="admin-card">
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; color: var(--dorado); font-size: 1.8rem; margin-bottom: 0.3rem;">Acceso Administrador</h2>
+      <p style="font-size: 0.84rem; color: var(--texto-suave); margin-bottom: 1rem;">Quito Life Center · Gestión de reservas</p>
+      <form id="form-login">
+        <label style="font-size: 0.74rem; font-weight: 700; color: var(--dorado); text-transform: uppercase;">Correo</label>
+        <input type="email" id="login-email" required placeholder="tu@correo.com">
+        <label style="font-size: 0.74rem; font-weight: 700; color: var(--dorado); text-transform: uppercase;">Contraseña</label>
+        <input type="password" id="login-pass" required placeholder="••••••••">
+        <button type="submit" class="btn-confirmar btn-full">Iniciar sesión</button>
+      </form>
+      <p id="login-error" class="admin-error"></p>
+    </section>
+
+    <!-- PANEL -->
+    <section id="vista-panel" class="oculto">
+      <header class="admin-header">
+        <div>
+          <h1>Panel Administrativo</h1>
+          <p id="admin-usuario" style="font-size: 0.82rem; color: var(--texto-suave);"></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <a href="index.html" class="btn-secundario" style="margin-top: 0;">Ver horarios</a>
+          <button id="btn-logout" class="btn-peligro" type="button">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <nav class="filtros-barra" style="justify-content: flex-start;">
+        <button class="filtro-btn activo" data-tab="reservas" type="button">Reservas</button>
+        <button class="filtro-btn" data-tab="clases" type="button">Clases y Cupos</button>
+        <button class="filtro-btn" data-tab="profesores" type="button">Profesores</button>
+      </nav>
+
+      <div id="contenido-admin" class="admin-lista"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
