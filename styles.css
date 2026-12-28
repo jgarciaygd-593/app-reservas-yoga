@@ -1,74 +1,180 @@
-/* ===== BOTÓN Y MODAL DE CLASE DE PRUEBA GRATIS ===== */
-.hero-botones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
+/* ===== PALETA OLA CONNECTION · QUITO LIFE CENTER ===== */
+:root {
+  --bg-oscuro: #1b2615;
+  --bg-medio: #28361f;
+  --tarjeta-oliva: #4e5d38;
+  --tarjeta-oliva-claro: #5b6c42;
+  --ambar: #d88c3a;
+  --ambar-hover: #c47a2b;
+  --dorado: #e5c994;
+  --crema: #f5f2e9;
+  --texto-suave: #c9cebe;
+  --borde-sutil: rgba(229, 201, 148, 0.28);
+  --alerta: #ffb4a2;
+  --radio-lg: 18px;
+  --radio-md: 12px;
+  --sombra: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
-.btn-hero-prueba {
-  background-color: var(--ambar);
-  color: #1b2615;
-  cursor: pointer;
-  font-family: inherit;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-.btn-hero-prueba:hover {
-  background-color: var(--ambar-hover);
-  color: #ffffff;
+html {
+  scroll-behavior: smooth;
 }
 
-#form-prueba {
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-oscuro);
+  background-image:
+    radial-gradient(circle at 80% 5%, rgba(229, 201, 148, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 15% 65%, rgba(78, 93, 56, 0.32) 0%, transparent 55%);
+  color: var(--crema);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HERO / PORTADA FULL-BLEED ===== */
+.hero {
+  position: relative;
+  min-height: 88vh;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 5.5rem 1.25rem 3.5rem;
+  background-color: #131b0e;
+  background-image: url('img/hero-mat.png');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--borde-sutil);
+  overflow: hidden;
 }
 
-#form-prueba label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--dorado);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+/* Degradado oscuro encima del mat para que el texto siempre se lea perfecto */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 22, 11, 0.78) 0%,
+    rgba(19, 27, 14, 0.48) 48%,
+    rgba(27, 38, 21, 0.94) 100%
+  );
+  z-index: 1;
 }
 
-#form-prueba input[type="text"],
-#form-prueba input[type="email"],
-#form-prueba input[type="tel"],
-.modal-select {
-  font-family: inherit;
-  padding: 0.78rem 0.9rem;
-  border: 1px solid var(--borde-sutil);
-  border-radius: var(--radio-md);
-  background-color: var(--bg-oscuro);
-  font-size: 0.92rem;
-  color: var(--crema);
-  margin-bottom: 0.55rem;
-  width: 100%;
-}
-
-#form-prueba input:focus,
-.modal-select:focus {
-  outline: none;
-  border-color: var(--ambar);
-}
-
-.check-primera-vez {
+/* Barra superior discreta con el logo de OlaConnection */
+.hero-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  font-weight: 500 !important;
-  font-size: 0.82rem !important;
-  color: var(--texto-suave) !important;
-  margin: 0.25rem 0 0.55rem;
-  cursor: pointer;
+  justify-content: space-between;
+  padding: 1.15rem 1.5rem;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
-.check-primera-vez input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--ambar);
-  flex-shrink: 0;
+.topbar-izq {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(229, 201, 148, 0.85);
 }
+
+.logo-ola {
+  height: 28px;
+  width: auto;
+  display: block;
+  mix-blend-mode: screen; /* Disimula el fondo oscuro del logo */
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.logo-ola:hover {
+  opacity: 1;
+}
+
+.hero-contenido {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-titulo {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.8rem, 8vw, 4.4rem);
+  font-weight: 700;
+  color: var(--dorado);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  margin-bottom: 0.6rem;
+}
+
+.hero-subtitulo {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--crema);
+  opacity: 0.9;
+  margin-bottom: 2.25rem;
+}
+
+.hero-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.btn-hero {
+  display: inline-block;
+  text-decoration: none;
+  background-color: rgba(216, 140, 58, 0.16);
+  backdrop-filter: blur(6px);
+  color: var(--crema);
+  border: 1.5px solid var(--ambar);
+  border-radius: 999px;
+  padding: 0.85rem 2.3rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: background-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+}
+
+.btn-hero:hover {
+  background-color: var(--ambar);
+  color: #1b2615;
+  transform: translateY(-2px);
+}
+
+.promo {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== CONTENEDOR Y HORARIO ===== */
+.contenedor {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 3rem;
+}
+
+.seccion-titulo {
+  text-align: center;
+  margin-bottom: 1.75rem;
