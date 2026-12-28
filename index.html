@@ -25,7 +25,10 @@
       <p class="hero-subtitulo">YOGA, MASAJE TAILANDÉS &amp; BREATHWORK</p>
 
       <div class="hero-acciones">
-        <a href="#horarios" class="btn-hero">Reservar una clase</a>
+        <div class="hero-botones">
+          <a href="#horarios" class="btn-hero">Reservar una clase</a>
+          <button id="btn-abrir-prueba" class="btn-hero btn-hero-prueba" type="button">¡Quiero mi clase de prueba gratis!</button>
+        </div>
         <p class="promo">¡Tu primera clase es gratis! · Reserva al 0984772620</p>
       </div>
     </div>
@@ -38,7 +41,7 @@
       <p>Clases semi-personalizadas de 1 a 8 personas</p>
     </div>
 
-<!-- FILTROS INTERACTIVOS -->
+    <!-- FILTROS INTERACTIVOS -->
     <nav class="filtros-barra" aria-label="Filtrar clases">
       <button class="filtro-btn activo" data-filtro="todas" type="button">Todas</button>
       <button class="filtro-btn" data-filtro="online" type="button">Online</button>
@@ -59,7 +62,7 @@
     </footer>
   </main>
 
-  <!-- MODAL 1: FORMULARIO DE RESERVA -->
+  <!-- MODAL 1: FORMULARIO DE RESERVA REGULAR -->
   <div id="modal-reserva" class="modal oculto">
     <div class="modal-contenido">
       <button id="cerrar-modal" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
@@ -81,6 +84,38 @@
     </div>
   </div>
 
+  <!-- MODAL 1B: FORMULARIO DE CLASE DE PRUEBA GRATIS -->
+  <div id="modal-prueba" class="modal oculto">
+    <div class="modal-contenido">
+      <button id="cerrar-modal-prueba" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
+      <h2>Clase de Prueba Gratis</h2>
+      <p class="modal-subtitulo">Exclusivo para alumnos nuevos en Quito Life Center</p>
+
+      <form id="form-prueba">
+        <label for="prueba-clase">Elige la clase y horario</label>
+        <select id="prueba-clase" class="modal-select" required>
+          <option value="">Cargando clases disponibles...</option>
+        </select>
+
+        <label for="prueba-nombre">Nombre completo</label>
+        <input type="text" id="prueba-nombre" placeholder="Ej. Ana Pérez" required>
+
+        <label for="prueba-correo">Correo electrónico</label>
+        <input type="email" id="prueba-correo" placeholder="ana@correo.com" required>
+
+        <label for="prueba-whatsapp">WhatsApp</label>
+        <input type="tel" id="prueba-whatsapp" placeholder="Ej. 0991234567" required>
+
+        <label class="check-primera-vez">
+          <input type="checkbox" id="prueba-primera-vez" required>
+          <span>Confirmo que es mi primera vez en Quito Life Center</span>
+        </label>
+
+        <button type="submit" id="btn-confirmar-prueba" class="btn-confirmar">Agendar mi clase gratis</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL 2: COMPROBANTE DE RESERVA CONFIRMADA -->
   <div id="modal-confirmacion" class="modal oculto">
     <div class="modal-contenido ticket-modal">
@@ -90,8 +125,8 @@
         <span>✓</span>
       </div>
 
-      <h2 class="confirmacion-titulo">¡Reserva Confirmada!</h2>
-      <p class="confirmacion-sub">Tu espacio ha sido reservado con éxito</p>
+      <h2 id="confirmacion-titulo" class="confirmacion-titulo">¡Reserva Confirmada!</h2>
+      <p id="confirmacion-sub" class="confirmacion-sub">Tu espacio ha sido reservado con éxito</p>
 
       <div class="ticket-card">
         <div class="ticket-header">
@@ -121,7 +156,7 @@
 
         <div class="ticket-codigo-row">
           <span class="ticket-codigo-label">Código: <strong id="ticket-codigo">QLC-00000</strong></span>
-          <span class="ticket-estado">● Confirmada</span>
+          <span id="ticket-estado" class="ticket-estado">● Confirmada</span>
         </div>
       </div>
 
@@ -131,12 +166,13 @@
       <a id="btn-whatsapp-confirmar" class="btn-whatsapp btn-full" href="#" target="_blank" rel="noopener noreferrer">
         Confirmar por WhatsApp
       </a>
-<a id="btn-agregar-calendario" class="btn-secundario btn-full" href="#" target="_blank" rel="noopener noreferrer">
+      <a id="btn-agregar-calendario" class="btn-secundario btn-full" href="#" target="_blank" rel="noopener noreferrer">
         Agregar a Google Calendar
       </a>
     </div>
   </div>
-<!-- MODAL 3: PERFIL DEL PROFESOR -->
+
+  <!-- MODAL 3: PERFIL DEL PROFESOR -->
   <div id="modal-profesor" class="modal oculto">
     <div class="modal-contenido perfil-modal">
       <button id="cerrar-profesor" class="btn-cerrar" type="button" aria-label="Cerrar">×</button>
@@ -148,7 +184,8 @@
       <button id="btn-cerrar-prof-inferior" class="btn-secundario btn-full" type="button">Cerrar perfil</button>
     </div>
   </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>

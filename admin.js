@@ -102,7 +102,7 @@ async function cargarTab(tab) {
   if (tab === 'profesores') return cargarProfesores();
 }
 
-// ===== PESTAÑA 1: RESERVAS CON FILTROS =====
+// ===== PESTAÑA 1: RESERVAS CON FILTROS Y ETIQUETA DE PRUEBA =====
 async function cargarReservas() {
   const [resClases, resReservas] = await Promise.all([
     sb.from('clases').select('id, nombre, dia, hora, profesor').order('orden', { ascending: true }),
@@ -163,11 +163,16 @@ async function cargarReservas() {
       const clase = clasesMap[r.clase_id] || { nombre: r.clase_id, dia: '', hora: '' };
       const waNum = (r.whatsapp_alumno || '').replace(/\D/g, '');
       const waLink = waNum.startsWith('593') ? waNum : `593${waNum.replace(/^0/, '')}`;
+      const esPrueba = (r.codigo || '').startsWith('QLC-P-');
+      const badgePrueba = esPrueba
+        ? `<span style="background:#25d366; color:#0e1f14; font-size:0.65rem; font-weight:800; padding:0.15rem 0.5rem; border-radius:999px; margin-left:0.4rem; vertical-align:middle;">PRUEBA GRATIS</span>`
+        : '';
+
       const item = document.createElement('div');
       item.className = 'admin-item';
       item.innerHTML = `
         <div class="admin-item-info">
-          <h3>${r.nombre_alumno} · <span style="color: var(--dorado);">${r.codigo}</span></h3>
+          <h3>${r.nombre_alumno} · <span style="color: var(--dorado);">${r.codigo}</span>${badgePrueba}</h3>
           <p>${clase.dia} ${clase.hora} — <strong>${clase.nombre}</strong></p>
           <p>${r.correo_alumno} · WhatsApp: ${r.whatsapp_alumno}</p>
         </div>
