@@ -117,6 +117,7 @@ function exportarReservasCSV(listaReservas, filtroDia) {
   const encabezados = [
     'Código',
     'Tipo',
+    'Fecha de Clase',
     'Alumno',
     'Correo',
     'WhatsApp',
@@ -130,11 +131,12 @@ function exportarReservasCSV(listaReservas, filtroDia) {
   const filas = listaReservas.map((r) => {
     const clase = clasesMap[r.clase_id] || { nombre: r.clase_id, dia: '', hora: '', profesor: '' };
     const esPrueba = (r.codigo || '').startsWith('QLC-P-');
-    const fecha = r.fecha_registro ? new Date(r.fecha_registro).toLocaleString('es-EC') : '';
+    const fechaReg = r.fecha_registro ? new Date(r.fecha_registro).toLocaleString('es-EC') : '';
 
     return [
       escaparCSV(r.codigo),
       escaparCSV(esPrueba ? 'Clase de Prueba Gratis' : 'Reserva Regular'),
+      escaparCSV(r.fecha_clase || 'Anterior'),
       escaparCSV(r.nombre_alumno),
       escaparCSV(r.correo_alumno),
       escaparCSV(r.whatsapp_alumno),
@@ -142,11 +144,10 @@ function exportarReservasCSV(listaReservas, filtroDia) {
       escaparCSV(clase.hora),
       escaparCSV(clase.nombre),
       escaparCSV(clase.profesor || ''),
-      escaparCSV(fecha)
+      escaparCSV(fechaReg)
     ].join(',');
   });
 
-  // \uFEFF asegura que Excel abra el archivo con tildes y eñes correctas
   const contenidoCSV = '\uFEFF' + [encabezados.map(escaparCSV).join(','), ...filas].join('\r\n');
   const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -162,11 +163,11 @@ function exportarReservasCSV(listaReservas, filtroDia) {
   URL.revokeObjectURL(url);
 }
 
-// ===== PESTAÑA 1: RESERVAS CON FILTROS, ETIQUETA DE PRUEBA Y EXPORTACIÓN CSV =====
+// ===== PESTAÑA 1: RESERVAS CON FILTROS, FECHA Y EXPORTACIÓN CSV =====
 async function cargarReservas() {
   const [resClases, resReservas] = await Promise.all([
     sb.from('clases').select('id, nombre, dia, hora, profesor').order('orden', { ascending: true }),
-    sb.from('reservas').select('*').order('fecha_registro', { ascending: false })
+    sb.from('reservas').select('*').order('fecha_clase', { ascending: false }).order('fecha_registro', { ascending: false })
   ]);
 
   if (resReservas.error) {
@@ -234,13 +235,14 @@ async function cargarReservas() {
       const badgePrueba = esPrueba
         ? `<span style="background:#25d366; color:#0e1f14; font-size:0.65rem; font-weight:800; padding:0.15rem 0.5rem; border-radius:999px; margin-left:0.4rem; vertical-align:middle;">PRUEBA GRATIS</span>`
         : '';
+      const fechaTexto = r.fecha_clase ? `📅 ${r.fecha_clase}` : 'Anterior';
 
       const item = document.createElement('div');
       item.className = 'admin-item';
       item.innerHTML = `
         <div class="admin-item-info">
           <h3>${r.nombre_alumno} · <span style="color: var(--dorado);">${r.codigo}</span>${badgePrueba}</h3>
-          <p>${clase.dia} ${clase.hora} — <strong>${clase.nombre}</strong></p>
+          <p>${fechaTexto} · ${clase.dia} ${clase.hora} — <strong>${clase.nombre}</strong></p>
           <p>${r.correo_alumno} · WhatsApp: ${r.whatsapp_alumno}</p>
         </div>
         <div class="admin-item-acciones">
@@ -264,7 +266,7 @@ async function cargarReservas() {
   pintarReservas();
 }
 
-// ===== PESTAÑA 2: CLASES Y CUPOS (CREAR, EDITAR, BORRAR) =====
+// ===== PESTAÑA 2: CLASES Y CUPOS =====
 async function cargarClases() {
   const [resProfes, resClases] = await Promise.all([
     sb.from('profesores').select('nombre').order('id', { ascending: true }),
@@ -413,7 +415,7 @@ async function cargarClases() {
   });
 }
 
-// ===== PESTAÑA 3: PROFESORES (EDITAR ESPECIALIDAD Y BIO) =====
+// ===== PESTAÑA 3: PROFESORES =====
 async function cargarProfesores() {
   const { data, error } = await sb.from('profesores').select('*').order('id', { ascending: true });
   if (error) {

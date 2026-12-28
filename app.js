@@ -6,7 +6,6 @@ const SUPABASE_KEY = 'sb_publishable_h66xf4Fz9KckLofN-wslwQ_ONocEoPS';
 const contenedorHorario = document.getElementById('horario-grid');
 const botonesFiltro = document.querySelectorAll('.filtro-btn');
 
-// Verificar que la librería de Supabase cargó bien
 if (!window.supabase) {
   contenedorHorario.innerHTML = '<p class="sin-resultados">Error: No se cargó la librería de Supabase en index.html.</p>';
   throw new Error('Librería @supabase/supabase-js no cargada.');
@@ -68,9 +67,47 @@ const profNombre = document.getElementById('prof-nombre');
 const profEspecialidad = document.getElementById('prof-especialidad');
 const profBio = document.getElementById('prof-bio');
 
-function estaCerradaPorHorario(diaNum, horaInicio, minInicio) {
+// ===== FUNCIONES DE FECHAS SEMANALES =====
+function formatearISO(fecha) {
+  const y = fecha.getFullYear();
+  const m = String(fecha.getMonth() + 1).padStart(2, '0');
+  const d = String(fecha.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function obtenerProximaFechaClase(diaNum, horaInicio, minInicio) {
   const ahora = new Date();
-  if (ahora.getDay() !== diaNum) return false;
+  const fecha = new Date(ahora);
+  fecha.setHours(0, 0, 0, 0);
+
+  let diff = diaNum - ahora.getDay();
+  if (diff < 0) diff += 7;
+
+  // Si es hoy mismo pero la clase ya empezó (o faltan <= 2h para iniciar), mostramos la de la próxima semana
+  if (diff === 0) {
+    const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
+    const minutosClase = horaInicio * 60 + minInicio;
+    if (minutosClase <= minutosActuales) {
+      diff = 7;
+    }
+  }
+
+  fecha.setDate(fecha.getDate() + diff);
+  return {
+    iso: formatearISO(fecha),
+    corta: fecha.toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }),
+    larga: fecha.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }),
+    fechaObj: fecha
+  };
+}
+
+function claveCupo(claseId, fechaIso) {
+  return `${claseId}__${fechaIso}`;
+}
+
+function estaCerradaPorHorario(diaNum, horaInicio, minInicio, fechaIso) {
+  const ahora = new Date();
+  if (formatearISO(ahora) !== fechaIso) return false;
   const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
   const minutosClase = horaInicio * 60 + minInicio;
   return (minutosClase - minutosActuales) <= 120;
@@ -101,7 +138,7 @@ function cerrarPerfilProfesor() {
 function abrirModal(datos) {
   claseActiva = datos;
   modalTitulo.textContent = `Reservar: ${datos.clase.nombre}`;
-  modalInfo.textContent = `${datos.diaNombre} · ${datos.clase.hora} · ${datos.clase.profesor}`;
+  modalInfo.textContent = `${datos.diaNombre} ${datos.fechaInfo.larga} · ${datos.clase.hora} · ${datos.clase.profesor}`;
   modal.classList.remove('oculto');
   inputNombre.focus();
 }
@@ -120,13 +157,15 @@ function llenarOpcionesPrueba() {
 
   horarioSemanal.forEach((bloque) => {
     bloque.clases.forEach((clase) => {
-      const reservadas = conteoReservas[clase.id] || 0;
+      const fechaInfo = obtenerProximaFechaClase(bloque.diaNum, clase.horaInicio, clase.minInicio);
+      const reservadas = conteoReservas[claveCupo(clase.id, fechaInfo.iso)] || 0;
       const cupos = Math.max(0, clase.cupoMax - reservadas);
-      const cerrada = estaCerradaPorHorario(bloque.diaNum, clase.horaInicio, clase.minInicio);
+      const cerrada = estaCerradaPorHorario(bloque.diaNum, clase.horaInicio, clase.minInicio, fechaInfo.iso);
+
       if (cupos > 0 && !cerrada) {
         const opt = document.createElement('option');
-        opt.value = clase.id;
-        opt.textContent = `${bloque.diaNombre} ${clase.hora} — ${clase.nombre} (${cupos} cupos)`;
+        opt.value = `${clase.id}__${fechaInfo.iso}`;
+        opt.textContent = `${bloque.diaNombre} ${fechaInfo.corta} · ${clase.hora} — ${clase.nombre} (${cupos} cupos)`;
         selectPruebaClase.appendChild(opt);
         disponibles++;
       }
@@ -156,6 +195,8 @@ function cerrarModalPrueba() {
 
 function mostrarConfirmacion(reserva) {
   const esPrueba = Boolean(reserva.esPrueba);
+  const fechaLarga = reserva.fechaInfo ? reserva.fechaInfo.larga : '';
+
   confirmacionTitulo.textContent = esPrueba ? '¡Clase de Prueba Agendada!' : '¡Reserva Confirmada!';
   confirmacionSub.textContent = esPrueba
     ? 'Te esperamos para tu primera clase gratis en Quito Life Center'
@@ -164,7 +205,7 @@ function mostrarConfirmacion(reserva) {
   ticketClase.textContent = esPrueba ? `${reserva.clase.nombre} (PRUEBA GRATIS)` : reserva.clase.nombre;
   ticketProfesor.textContent = reserva.clase.profesor;
   ticketPill.textContent = `${reserva.dia} · ${reserva.clase.hora.split(' - ')[0]}`;
-  ticketFechaHora.textContent = `${reserva.diaNombre}, Enero 2027 · ${reserva.clase.hora}`;
+  ticketFechaHora.textContent = `${reserva.diaNombre}, ${fechaLarga} · ${reserva.clase.hora}`;
   ticketModalidad.textContent = reserva.clase.online
     ? 'Presencial + Online · Semi-personalizado (1 a 8 personas)'
     : 'Presencial · Semi-personalizado (1 a 8 personas)';
@@ -180,15 +221,11 @@ function mostrarConfirmacion(reserva) {
     `• Nombre: ${reserva.nombre}\n` +
     `• WhatsApp: ${reserva.whatsapp}\n` +
     `• Clase: ${reserva.clase.nombre}\n` +
-    `• Día y hora: ${reserva.diaNombre}, ${reserva.clase.hora}\n` +
+    `• Fecha y hora: ${reserva.diaNombre} ${fechaLarga}, ${reserva.clase.hora}\n` +
     `• Profesor: ${reserva.clase.profesor}`;
   btnWhatsappConfirmar.href = `https://wa.me/${telefonoEscuela}?text=${encodeURIComponent(mensajeWA)}`;
 
-  const ahora = new Date();
-  const inicio = new Date(ahora);
-  let diff = reserva.diaNum - ahora.getDay();
-  if (diff < 0) diff += 7;
-  inicio.setDate(ahora.getDate() + diff);
+  const inicio = new Date(reserva.fechaInfo.fechaObj);
   inicio.setHours(reserva.clase.horaInicio, reserva.clase.minInicio, 0, 0);
   const fin = new Date(inicio.getTime() + 60 * 60 * 1000);
   const formatoGoogleCal = (f) => f.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
@@ -222,10 +259,12 @@ modalProfesor.addEventListener('click', (e) => { if (e.target === modalProfesor)
 async function cargarDatosDesdeSupabase() {
   contenedorHorario.innerHTML = '<p class="sin-resultados">Conectando con Supabase...</p>';
 
+  const hoyIso = formatearISO(new Date());
+
   const [resProfes, resClases, resReservas] = await Promise.all([
     supabaseClient.from('profesores').select('*'),
     supabaseClient.from('clases').select('*').order('orden', { ascending: true }),
-    supabaseClient.from('reservas').select('clase_id')
+    supabaseClient.from('reservas').select('clase_id, fecha_clase').gte('fecha_clase', hoyIso)
   ]);
 
   if (resProfes.error || resClases.error || resReservas.error) {
@@ -249,9 +288,12 @@ async function cargarDatosDesdeSupabase() {
     };
   });
 
+  // Contar reservas agrupadas por clase + fecha exacta
   conteoReservas = {};
   (resReservas.data || []).forEach((r) => {
-    conteoReservas[r.clase_id] = (conteoReservas[r.clase_id] || 0) + 1;
+    if (!r.fecha_clase) return;
+    const key = claveCupo(r.clase_id, r.fecha_clase);
+    conteoReservas[key] = (conteoReservas[key] || 0) + 1;
   });
 
   const diasMap = new Map();
@@ -306,9 +348,12 @@ function renderizarHorario(filtro = 'todas') {
     const fila = document.createElement('div');
     fila.className = 'fila-dia';
 
+    const primeraClase = clasesFiltradas[0];
+    const fechaDia = obtenerProximaFechaClase(bloque.diaNum, primeraClase.horaInicio, primeraClase.minInicio);
+
     const celdaDia = document.createElement('div');
     celdaDia.className = 'celda-dia';
-    celdaDia.textContent = bloque.dia;
+    celdaDia.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:0.15rem;"><span>${bloque.dia}</span><small style="font-size:0.65rem; font-weight:500; opacity:0.8; letter-spacing:0.04em;">${fechaDia.corta}</small></div>`;
     fila.appendChild(celdaDia);
 
     for (let i = 0; i < 3; i++) {
@@ -320,9 +365,10 @@ function renderizarHorario(filtro = 'todas') {
         continue;
       }
 
-      const reservadas = conteoReservas[clase.id] || 0;
+      const fechaInfo = obtenerProximaFechaClase(bloque.diaNum, clase.horaInicio, clase.minInicio);
+      const reservadas = conteoReservas[claveCupo(clase.id, fechaInfo.iso)] || 0;
       const cuposIniciales = Math.max(0, clase.cupoMax - reservadas);
-      const cerradaPorTiempo = estaCerradaPorHorario(bloque.diaNum, clase.horaInicio, clase.minInicio);
+      const cerradaPorTiempo = estaCerradaPorHorario(bloque.diaNum, clase.horaInicio, clase.minInicio, fechaInfo.iso);
 
       const tarjeta = document.createElement('article');
       tarjeta.className = 'tarjeta-clase';
@@ -366,6 +412,7 @@ function renderizarHorario(filtro = 'todas') {
             dia: bloque.dia,
             diaNombre: bloque.diaNombre,
             diaNum: bloque.diaNum,
+            fechaInfo,
             clase,
             cuposEl,
             actualizarBoton
@@ -398,31 +445,32 @@ formReserva.addEventListener('submit', async (e) => {
   if (!claseActiva) return;
 
   const nombre = inputNombre.value.trim();
-  const correo = inputCorreo.value.trim();
+  const correo = inputCorreo.value.trim().toLowerCase();
   const whatsapp = inputWhatsapp.value.trim();
+  const waSoloDigitos = whatsapp.replace(/\D/g, '');
   const codigo = generarCodigoReserva(false);
+  const fechaIso = claseActiva.fechaInfo.iso;
   const esArchivoLocal = window.location.protocol === 'file:';
 
   btnConfirmarModal.disabled = true;
   btnConfirmarModal.textContent = 'Confirmando...';
 
   try {
-    const correoNormalizado = correo.toLowerCase();
-    const waSoloDigitos = whatsapp.replace(/\D/g, '');
     const { data: existentes, error: errCheck } = await supabaseClient
       .from('reservas')
       .select('id, codigo, correo_alumno, whatsapp_alumno')
-      .eq('clase_id', claseActiva.clase.id);
+      .eq('clase_id', claseActiva.clase.id)
+      .eq('fecha_clase', fechaIso);
 
     if (errCheck) throw errCheck;
 
     const yaReservado = (existentes || []).find((r) =>
-      (r.correo_alumno || '').trim().toLowerCase() === correoNormalizado ||
+      (r.correo_alumno || '').trim().toLowerCase() === correo ||
       (r.whatsapp_alumno || '').replace(/\D/g, '') === waSoloDigitos
     );
 
     if (yaReservado) {
-      alert(`Ya tienes una reserva registrada para esta clase (Código: ${yaReservado.codigo}). Si necesitas hacer un cambio, escríbenos por WhatsApp.`);
+      alert(`Ya tienes una reserva registrada para esta fecha (Código: ${yaReservado.codigo}). Si necesitas hacer un cambio, escríbenos por WhatsApp.`);
       btnConfirmarModal.disabled = false;
       btnConfirmarModal.textContent = 'Confirmar espacio';
       return;
@@ -431,8 +479,9 @@ formReserva.addEventListener('submit', async (e) => {
     const { error } = await supabaseClient.from('reservas').insert({
       codigo: codigo,
       clase_id: claseActiva.clase.id,
+      fecha_clase: fechaIso,
       nombre_alumno: nombre,
-      correo_alumno: correoNormalizado,
+      correo_alumno: correo,
       whatsapp_alumno: whatsapp
     });
 
@@ -443,22 +492,23 @@ formReserva.addEventListener('submit', async (e) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          _subject: `Nueva reserva QLC (${codigo}): ${claseActiva.clase.nombre} (${claseActiva.dia})`,
+          _subject: `Nueva reserva QLC (${codigo}): ${claseActiva.clase.nombre} (${claseActiva.dia} ${claseActiva.fechaInfo.corta})`,
           Tipo: 'Reserva regular',
           Codigo: codigo,
+          Fecha_Clase: `${claseActiva.diaNombre} ${claseActiva.fechaInfo.larga}`,
           Clase: claseActiva.clase.nombre,
-          Dia: claseActiva.diaNombre,
           Horario: claseActiva.clase.hora,
           Profesor: claseActiva.clase.profesor,
           Alumno: nombre,
-          Correo_Alumno: correoNormalizado,
+          Correo_Alumno: correo,
           WhatsApp_Alumno: whatsapp,
           Fecha_Registro: new Date().toLocaleString()
         })
       }).catch((err) => console.warn('Aviso FormSubmit:', err));
     }
 
-    conteoReservas[claseActiva.clase.id] = (conteoReservas[claseActiva.clase.id] || 0) + 1;
+    const key = claveCupo(claseActiva.clase.id, fechaIso);
+    conteoReservas[key] = (conteoReservas[key] || 0) + 1;
     let actuales = parseInt(claseActiva.cuposEl.textContent, 10);
     if (actuales > 0) {
       actuales -= 1;
@@ -466,7 +516,7 @@ formReserva.addEventListener('submit', async (e) => {
       claseActiva.actualizarBoton(actuales);
     }
 
-    const reservaConfirmada = { ...claseActiva, nombre, correo: correoNormalizado, whatsapp, codigo, esPrueba: false };
+    const reservaConfirmada = { ...claseActiva, nombre, correo, whatsapp, codigo, esPrueba: false };
     cerrarModal();
     mostrarConfirmacion(reservaConfirmada);
   } catch (error) {
@@ -480,14 +530,15 @@ formReserva.addEventListener('submit', async (e) => {
 // ===== ENVÍO: CLASE DE PRUEBA GRATIS =====
 formPrueba.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const claseId = selectPruebaClase.value;
+  const [claseId, fechaIso] = (selectPruebaClase.value || '').split('__');
   const infoClase = mapaClases[claseId];
-  if (!infoClase) return;
+  if (!infoClase || !fechaIso) return;
   if (!chkPrimeraVez.checked) {
     alert('Por favor confirma que es tu primera vez en Quito Life Center.');
     return;
   }
 
+  const fechaInfo = obtenerProximaFechaClase(infoClase.diaNum, infoClase.clase.horaInicio, infoClase.clase.minInicio);
   const nombre = inputPruebaNombre.value.trim();
   const correo = inputPruebaCorreo.value.trim().toLowerCase();
   const whatsapp = inputPruebaWhatsapp.value.trim();
@@ -499,10 +550,9 @@ formPrueba.addEventListener('submit', async (e) => {
   btnConfirmarPrueba.textContent = 'Agendando...';
 
   try {
-    // 1. Validar que no haya usado una clase de prueba antes ni esté duplicado en esta clase
     const { data: todasReservas, error: errCheck } = await supabaseClient
       .from('reservas')
-      .select('id, codigo, clase_id, correo_alumno, whatsapp_alumno');
+      .select('id, codigo, clase_id, fecha_clase, correo_alumno, whatsapp_alumno');
 
     if (errCheck) throw errCheck;
 
@@ -524,20 +574,20 @@ formPrueba.addEventListener('submit', async (e) => {
       const mismoUsuario =
         (r.correo_alumno || '').trim().toLowerCase() === correo ||
         (r.whatsapp_alumno || '').replace(/\D/g, '') === waSoloDigitos;
-      return mismoUsuario && r.clase_id === claseId;
+      return mismoUsuario && r.clase_id === claseId && r.fecha_clase === fechaIso;
     });
 
     if (yaEnClase) {
-      alert(`Ya tienes una reserva registrada para esta clase (Código: ${yaEnClase.codigo}).`);
+      alert(`Ya tienes una reserva registrada para esta fecha (Código: ${yaEnClase.codigo}).`);
       btnConfirmarPrueba.disabled = false;
       btnConfirmarPrueba.textContent = 'Agendar mi clase gratis';
       return;
     }
 
-    // 2. Guardar la clase de prueba en Supabase
     const { error } = await supabaseClient.from('reservas').insert({
       codigo,
       clase_id: claseId,
+      fecha_clase: fechaIso,
       nombre_alumno: nombre,
       correo_alumno: correo,
       whatsapp_alumno: whatsapp
@@ -545,17 +595,16 @@ formPrueba.addEventListener('submit', async (e) => {
 
     if (error) throw error;
 
-    // 3. Notificar por correo a la escuela
     if (!esArchivoLocal) {
       fetch(`https://formsubmit.co/ajax/${CORREO_ESCUELA}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          _subject: `Nueva CLASE DE PRUEBA (${codigo}): ${infoClase.clase.nombre} (${infoClase.dia})`,
+          _subject: `Nueva CLASE DE PRUEBA (${codigo}): ${infoClase.clase.nombre} (${infoClase.dia} ${fechaInfo.corta})`,
           Tipo: 'CLASE DE PRUEBA GRATIS (Alumno nuevo)',
           Codigo: codigo,
+          Fecha_Clase: `${infoClase.diaNombre} ${fechaInfo.larga}`,
           Clase: infoClase.clase.nombre,
-          Dia: infoClase.diaNombre,
           Horario: infoClase.clase.hora,
           Profesor: infoClase.clase.profesor,
           Alumno: nombre,
@@ -566,14 +615,15 @@ formPrueba.addEventListener('submit', async (e) => {
       }).catch((err) => console.warn('Aviso FormSubmit:', err));
     }
 
-    // 4. Actualizar cupos en la vista
-    conteoReservas[claseId] = (conteoReservas[claseId] || 0) + 1;
+    const key = claveCupo(claseId, fechaIso);
+    conteoReservas[key] = (conteoReservas[key] || 0) + 1;
     const filtroActivo = document.querySelector('.filtro-btn.activo')?.dataset.filtro || 'todas';
     renderizarHorario(filtroActivo);
 
     cerrarModalPrueba();
     mostrarConfirmacion({
       ...infoClase,
+      fechaInfo,
       nombre,
       correo,
       whatsapp,
