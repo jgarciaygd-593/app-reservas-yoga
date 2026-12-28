@@ -102,7 +102,67 @@ async function cargarTab(tab) {
   if (tab === 'profesores') return cargarProfesores();
 }
 
-// ===== PESTAÑA 1: RESERVAS CON FILTROS Y ETIQUETA DE PRUEBA =====
+// ===== FUNCIÓN: EXPORTAR RESERVAS A CSV / EXCEL =====
+function escaparCSV(valor) {
+  const texto = String(valor ?? '');
+  return `"${texto.replace(/"/g, '""')}"`;
+}
+
+function exportarReservasCSV(listaReservas, filtroDia) {
+  if (!listaReservas || listaReservas.length === 0) {
+    alert('No hay reservas en la vista actual para exportar.');
+    return;
+  }
+
+  const encabezados = [
+    'Código',
+    'Tipo',
+    'Alumno',
+    'Correo',
+    'WhatsApp',
+    'Día',
+    'Horario',
+    'Clase',
+    'Profesor',
+    'Fecha de Registro'
+  ];
+
+  const filas = listaReservas.map((r) => {
+    const clase = clasesMap[r.clase_id] || { nombre: r.clase_id, dia: '', hora: '', profesor: '' };
+    const esPrueba = (r.codigo || '').startsWith('QLC-P-');
+    const fecha = r.fecha_registro ? new Date(r.fecha_registro).toLocaleString('es-EC') : '';
+
+    return [
+      escaparCSV(r.codigo),
+      escaparCSV(esPrueba ? 'Clase de Prueba Gratis' : 'Reserva Regular'),
+      escaparCSV(r.nombre_alumno),
+      escaparCSV(r.correo_alumno),
+      escaparCSV(r.whatsapp_alumno),
+      escaparCSV(clase.dia),
+      escaparCSV(clase.hora),
+      escaparCSV(clase.nombre),
+      escaparCSV(clase.profesor || ''),
+      escaparCSV(fecha)
+    ].join(',');
+  });
+
+  // \uFEFF asegura que Excel abra el archivo con tildes y eñes correctas
+  const contenidoCSV = '\uFEFF' + [encabezados.map(escaparCSV).join(','), ...filas].join('\r\n');
+  const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const hoy = new Date().toISOString().slice(0, 10);
+  const sufijoDia = filtroDia && filtroDia !== 'TODOS' ? `_${filtroDia}` : '';
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = `reservas_qlc_${hoy}${sufijoDia}.csv`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(url);
+}
+
+// ===== PESTAÑA 1: RESERVAS CON FILTROS, ETIQUETA DE PRUEBA Y EXPORTACIÓN CSV =====
 async function cargarReservas() {
   const [resClases, resReservas] = await Promise.all([
     sb.from('clases').select('id, nombre, dia, hora, profesor').order('orden', { ascending: true }),
@@ -116,50 +176,57 @@ async function cargarReservas() {
 
   const clases = resClases.data || [];
   const reservas = resReservas.data || [];
+  let reservasVisibles = [];
   clasesMap = {};
   clases.forEach((c) => { clasesMap[c.id] = c; });
 
   contenido.innerHTML = `
-    <div class="admin-filtros">
-      <select id="filtro-res-dia" class="admin-select">
-        <option value="TODOS">Todos los días</option>
-        <option value="LUN">Lunes</option>
-        <option value="MAR">Martes</option>
-        <option value="MIE">Miércoles</option>
-        <option value="JUE">Jueves</option>
-        <option value="VIE">Viernes</option>
-        <option value="SAB">Sábado</option>
-        <option value="DOM">Domingo</option>
-      </select>
-      <select id="filtro-res-clase" class="admin-select">
-        <option value="TODAS">Todas las clases</option>
-        ${clases.map((c) => `<option value="${c.id}">${c.dia} ${c.hora} — ${c.nombre}</option>`).join('')}
-      </select>
+    <div class="admin-filtros" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; justify-content:space-between;">
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; flex:1;">
+        <select id="filtro-res-dia" class="admin-select">
+          <option value="TODOS">Todos los días</option>
+          <option value="LUN">Lunes</option>
+          <option value="MAR">Martes</option>
+          <option value="MIE">Miércoles</option>
+          <option value="JUE">Jueves</option>
+          <option value="VIE">Viernes</option>
+          <option value="SAB">Sábado</option>
+          <option value="DOM">Domingo</option>
+        </select>
+        <select id="filtro-res-clase" class="admin-select">
+          <option value="TODAS">Todas las clases</option>
+          ${clases.map((c) => `<option value="${c.id}">${c.dia} ${c.hora} — ${c.nombre}</option>`).join('')}
+        </select>
+      </div>
+      <button id="btn-exportar-csv" class="btn-confirmar" type="button" style="margin-top:0; padding:0.65rem 1.1rem; font-size:0.82rem; white-space:nowrap;">
+        Exportar CSV / Excel
+      </button>
     </div>
     <div id="lista-reservas-filtrada" class="admin-lista" style="margin-top:0.25rem;"></div>
   `;
 
   const selDia = document.getElementById('filtro-res-dia');
   const selClase = document.getElementById('filtro-res-clase');
+  const btnExportar = document.getElementById('btn-exportar-csv');
   const listaDiv = document.getElementById('lista-reservas-filtrada');
 
   function pintarReservas() {
     const fDia = selDia.value;
     const fClase = selClase.value;
-    const filtradas = reservas.filter((r) => {
+    reservasVisibles = reservas.filter((r) => {
       const c = clasesMap[r.clase_id] || {};
       if (fDia !== 'TODOS' && c.dia !== fDia) return false;
       if (fClase !== 'TODAS' && r.clase_id !== fClase) return false;
       return true;
     });
 
-    if (!filtradas.length) {
+    if (!reservasVisibles.length) {
       listaDiv.innerHTML = '<p class="sin-resultados">No hay reservas para este filtro.</p>';
       return;
     }
 
     listaDiv.innerHTML = '';
-    filtradas.forEach((r) => {
+    reservasVisibles.forEach((r) => {
       const clase = clasesMap[r.clase_id] || { nombre: r.clase_id, dia: '', hora: '' };
       const waNum = (r.whatsapp_alumno || '').replace(/\D/g, '');
       const waLink = waNum.startsWith('593') ? waNum : `593${waNum.replace(/^0/, '')}`;
@@ -193,6 +260,7 @@ async function cargarReservas() {
 
   selDia.addEventListener('change', pintarReservas);
   selClase.addEventListener('change', pintarReservas);
+  btnExportar.addEventListener('click', () => exportarReservasCSV(reservasVisibles, selDia.value));
   pintarReservas();
 }
 
