@@ -1,4 +1,4 @@
-const CORREO_ESCUELA = 'J.GARCIA@GMAIL.COM';
+const CORREO_ESCUELA = 'j.garcia.ygd@gmail.com';
 
 const SUPABASE_URL = 'https://ppsgicxsjgyugkqlvjir.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h66xf4Fz9KckLofN-wslwQ_ONocEoPS';
