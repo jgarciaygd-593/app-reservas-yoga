@@ -1,5 +1,6 @@
 const SUPABASE_URL = 'https://ppsgicxsjgyugkqlvjir.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h66xf4Fz9KckLofN-wslwQ_ONocEoPS';
+const CORREOS_ADMIN = ['j.garcia.ygd@gmail.com'];
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const vistaLogin = document.getElementById('vista-login');
@@ -51,12 +52,19 @@ async function iniciar() {
 }
 
 function mostrarPanel(user) {
+  const email = (user.email || '').toLowerCase();
+  if (!CORREOS_ADMIN.includes(email)) {
+    sb.auth.signOut();
+    loginError.textContent = 'Acceso denegado: esta cuenta no tiene permisos de administrador.';
+    vistaPanel.classList.add('oculto');
+    vistaLogin.classList.remove('oculto');
+    return;
+  }
   vistaLogin.classList.add('oculto');
   vistaPanel.classList.remove('oculto');
   adminUsuario.textContent = `Sesión iniciada como ${user.email}`;
   cargarTab(tabActual);
 }
-
 formLogin.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginError.textContent = '';

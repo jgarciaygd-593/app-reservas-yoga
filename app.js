@@ -18,6 +18,21 @@ let horarioSemanal = [];
 let conteoReservas = {};
 let claseActiva = null;
 let mapaClases = {};
+let perfilAlumnoActual = null;
+
+// Referencias a autenticación de alumnos
+const btnCuentaAlumno = document.getElementById('btn-cuenta-alumno');
+const btnSalirAlumno = document.getElementById('btn-salir-alumno');
+const modalAuth = document.getElementById('modal-auth');
+const btnCerrarAuth = document.getElementById('cerrar-modal-auth');
+const tabLogin = document.getElementById('tab-login');
+const tabRegistro = document.getElementById('tab-registro');
+const formAuthLogin = document.getElementById('form-auth-login');
+const formAuthRegistro = document.getElementById('form-auth-registro');
+const authLoginError = document.getElementById('auth-login-error');
+const authRegError = document.getElementById('auth-reg-error');
+const btnAuthLogin = document.getElementById('btn-auth-login');
+const btnAuthRegistro = document.getElementById('btn-auth-registro');
 
 // Referencias a modales regulares
 const modal = document.getElementById('modal-reserva');
@@ -67,6 +82,149 @@ const profNombre = document.getElementById('prof-nombre');
 const profEspecialidad = document.getElementById('prof-especialidad');
 const profBio = document.getElementById('prof-bio');
 
+// ===== GESTIÓN DE CUENTA DE ALUMNOS =====
+function actualizarBarraCuenta() {
+  if (perfilAlumnoActual) {
+    const primerNombre = (perfilAlumnoActual.nombre || 'Alumno').split(' ')[0];
+    btnCuentaAlumno.textContent = `Hola, ${primerNombre}`;
+    btnSalirAlumno.classList.remove('oculto');
+  } else {
+    btnCuentaAlumno.textContent = 'Iniciar sesión';
+    btnSalirAlumno.classList.add('oculto');
+  }
+}
+
+async function cargarPerfilSesion(user) {
+  if (!user) {
+    perfilAlumnoActual = null;
+    actualizarBarraCuenta();
+    return;
+  }
+
+  const { data } = await supabaseClient
+    .from('perfiles_alumnos')
+    .select('nombre, correo, whatsapp')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (data) {
+    perfilAlumnoActual = data;
+  } else {
+    perfilAlumnoActual = {
+      nombre: user.user_metadata?.nombre || user.email.split('@')[0],
+      correo: user.email,
+      whatsapp: user.user_metadata?.whatsapp || ''
+    };
+  }
+  actualizarBarraCuenta();
+}
+
+async function verificarSesionInicial() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  await cargarPerfilSesion(session?.user || null);
+}
+
+function abrirModalAuth(modo = 'login') {
+  authLoginError.textContent = '';
+  authRegError.textContent = '';
+  if (modo === 'registro') {
+    tabRegistro.classList.add('activo');
+    tabLogin.classList.remove('activo');
+    formAuthRegistro.classList.remove('oculto');
+    formAuthLogin.classList.add('oculto');
+  } else {
+    tabLogin.classList.add('activo');
+    tabRegistro.classList.remove('activo');
+    formAuthLogin.classList.remove('oculto');
+    formAuthRegistro.classList.add('oculto');
+  }
+  modalAuth.classList.remove('oculto');
+}
+
+function cerrarModalAuth() {
+  modalAuth.classList.add('oculto');
+  formAuthLogin.reset();
+  formAuthRegistro.reset();
+  authLoginError.textContent = '';
+  authRegError.textContent = '';
+}
+
+btnCuentaAlumno.addEventListener('click', () => {
+  if (!perfilAlumnoActual) abrirModalAuth('login');
+});
+btnCerrarAuth.addEventListener('click', cerrarModalAuth);
+modalAuth.addEventListener('click', (e) => { if (e.target === modalAuth) cerrarModalAuth(); });
+tabLogin.addEventListener('click', () => abrirModalAuth('login'));
+tabRegistro.addEventListener('click', () => abrirModalAuth('registro'));
+
+btnSalirAlumno.addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  perfilAlumnoActual = null;
+  actualizarBarraCuenta();
+});
+
+formAuthLogin.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authLoginError.textContent = '';
+  btnAuthLogin.disabled = true;
+  btnAuthLogin.textContent = 'Entrando...';
+
+  const email = document.getElementById('auth-login-correo').value.trim().toLowerCase();
+  const password = document.getElementById('auth-login-pass').value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  btnAuthLogin.disabled = false;
+  btnAuthLogin.textContent = 'Entrar';
+
+  if (error) {
+    authLoginError.textContent = 'Correo o contraseña incorrectos.';
+    return;
+  }
+
+  await cargarPerfilSesion(data.user);
+  cerrarModalAuth();
+});
+
+formAuthRegistro.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authRegError.textContent = '';
+  btnAuthRegistro.disabled = true;
+  btnAuthRegistro.textContent = 'Creando cuenta...';
+
+  const nombre = document.getElementById('auth-reg-nombre').value.trim();
+  const whatsapp = document.getElementById('auth-reg-whatsapp').value.trim();
+  const email = document.getElementById('auth-reg-correo').value.trim().toLowerCase();
+  const password = document.getElementById('auth-reg-pass').value;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { data: { nombre, whatsapp } }
+  });
+
+  if (error) {
+    authRegError.textContent = error.message;
+    btnAuthRegistro.disabled = false;
+    btnAuthRegistro.textContent = 'Crear mi cuenta';
+    return;
+  }
+
+  if (data.user) {
+    await supabaseClient.from('perfiles_alumnos').upsert({
+      id: data.user.id,
+      nombre,
+      correo: email,
+      whatsapp
+    });
+    await cargarPerfilSesion(data.user);
+  }
+
+  btnAuthRegistro.disabled = false;
+  btnAuthRegistro.textContent = 'Crear mi cuenta';
+  cerrarModalAuth();
+  alert(`¡Bienvenido/a, ${nombre}! Tu cuenta fue creada. Ahora puedes reservar tus clases directamente.`);
+});
+
 // ===== FUNCIONES DE FECHAS SEMANALES =====
 function formatearISO(fecha) {
   const y = fecha.getFullYear();
@@ -83,7 +241,6 @@ function obtenerProximaFechaClase(diaNum, horaInicio, minInicio) {
   let diff = diaNum - ahora.getDay();
   if (diff < 0) diff += 7;
 
-  // Si es hoy mismo pero la clase ya empezó (o faltan <= 2h para iniciar), mostramos la de la próxima semana
   if (diff === 0) {
     const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
     const minutosClase = horaInicio * 60 + minInicio;
@@ -139,6 +296,11 @@ function abrirModal(datos) {
   claseActiva = datos;
   modalTitulo.textContent = `Reservar: ${datos.clase.nombre}`;
   modalInfo.textContent = `${datos.diaNombre} ${datos.fechaInfo.larga} · ${datos.clase.hora} · ${datos.clase.profesor}`;
+  if (perfilAlumnoActual) {
+    inputNombre.value = perfilAlumnoActual.nombre || '';
+    inputCorreo.value = perfilAlumnoActual.correo || '';
+    inputWhatsapp.value = perfilAlumnoActual.whatsapp || '';
+  }
   modal.classList.remove('oculto');
   inputNombre.focus();
 }
@@ -182,6 +344,11 @@ function llenarOpcionesPrueba() {
 
 function abrirModalPrueba() {
   llenarOpcionesPrueba();
+  if (perfilAlumnoActual) {
+    inputPruebaNombre.value = perfilAlumnoActual.nombre || '';
+    inputPruebaCorreo.value = perfilAlumnoActual.correo || '';
+    inputPruebaWhatsapp.value = perfilAlumnoActual.whatsapp || '';
+  }
   modalPrueba.classList.remove('oculto');
   inputPruebaNombre.focus();
 }
@@ -288,7 +455,6 @@ async function cargarDatosDesdeSupabase() {
     };
   });
 
-  // Contar reservas agrupadas por clase + fecha exacta
   conteoReservas = {};
   (resReservas.data || []).forEach((r) => {
     if (!r.fecha_clase) return;
@@ -638,4 +804,5 @@ formPrueba.addEventListener('submit', async (e) => {
   }
 });
 
+verificarSesionInicial();
 cargarDatosDesdeSupabase();
